@@ -1,5 +1,3 @@
-"""Colokan tiruan: mengikuti aturan paket yang sama dengan firmware asli."""
-
 import json
 import random
 import threading
@@ -46,7 +44,6 @@ class Simulator:
             self.mqtt.publish(paket.topik(self.alat, paket.NAIK), pesan)
 
     def perintah(self, mentah):
-        """Aturan yang sama dengan PenjagaPerintah di firmware."""
         try:
             sesi, nomor, isi = paket.buka(self.kunci, self.alat, paket.TURUN, mentah)
             if (sesi, nomor) <= self.urutan:

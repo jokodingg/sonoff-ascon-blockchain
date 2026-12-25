@@ -1,9 +1,3 @@
-"""Ascon-AEAD128 dan Ascon-Hash256 (NIST SP 800-232) dalam Python murni.
-
-Ditulis agar mudah dibaca dan dicocokkan dengan vektor uji resmi ascon-c.
-Untuk belajar: tidak kebal serangan timing.
-"""
-
 import hmac
 
 MASK = (1 << 64) - 1
@@ -13,10 +7,8 @@ KONSTANTA = (0xF0, 0xE1, 0xD2, 0xC3, 0xB4, 0xA5, 0x96, 0x87, 0x78, 0x69, 0x5A, 0
 
 
 def _permutasi(s, ronde):
-    """Mengaduk state 320 bit (5 kata x 64 bit) sebanyak `ronde` kali."""
     x0, x1, x2, x3, x4 = s
     for c in KONSTANTA[12 - ronde:]:
-        # 1. Tambah konstanta, 2. S-box (pengacakan nonlinear)
         x2 ^= c
         x0 ^= x4
         x4 ^= x3
@@ -30,7 +22,7 @@ def _permutasi(s, ronde):
         t0 ^= t4
         t3 ^= t2
         t2 = ~t2 & MASK
-        # 3. Difusi linear: sebar setiap bit lewat rotasi
+
         x0 = t0 ^ (t0 >> 19 | t0 << 45) & MASK ^ (t0 >> 28 | t0 << 36) & MASK
         x1 = t1 ^ (t1 >> 61 | t1 << 3) & MASK ^ (t1 >> 39 | t1 << 25) & MASK
         x2 = t2 ^ (t2 >> 1 | t2 << 63) & MASK ^ (t2 >> 6 | t2 << 58) & MASK
@@ -73,7 +65,6 @@ def _tag(s, k0, k1):
 
 
 def enkripsi(kunci, nonce, data, ad=b""):
-    """Mengembalikan ciphertext + tag 16 byte."""
     s, k0, k1 = _mulai(kunci, nonce, ad)
     p = _pad(data, 16)
     keluar = b""
@@ -87,7 +78,6 @@ def enkripsi(kunci, nonce, data, ad=b""):
 
 
 def dekripsi(kunci, nonce, data, ad=b""):
-    """Mengembalikan data asli, atau None jika tag tidak cocok (data diubah)."""
     if len(data) < 16:
         return None
     c, tag = data[:-16], data[-16:]
@@ -107,7 +97,6 @@ def dekripsi(kunci, nonce, data, ad=b""):
 
 
 def hash256(data):
-    """Sidik jari 32 byte dari data."""
     s = [IV_HASH, 0, 0, 0, 0]
     _permutasi(s, 12)
     data = _pad(data, 8)

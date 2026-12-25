@@ -1,5 +1,3 @@
-"""Satu node blockchain. Jalankan tiga: python node.py node1 (node2, node3)."""
-
 import json
 import logging
 import os
@@ -36,7 +34,6 @@ class Node:
 
     # --- penyimpanan -----------------------------------------------------
     def baca(self):
-        """Membaca ulang berkas; hanya baris yang berubah yang diperiksa lagi."""
         with self.gembok:
             st = self.berkas.stat()
             cap = (st.st_mtime_ns, st.st_size)
@@ -80,7 +77,6 @@ class Node:
         return alasan
 
     def tambah(self, blok):
-        """Menyimpan blok yang sudah disetujui minimal dua node."""
         with self.gembok:
             self.baca()
             if self.rusak or blok.get("no") != len(self.blok):
@@ -98,7 +94,6 @@ class Node:
             return True
 
     def _pilih(self, blok):
-        """Menandatangani blok. Pilihan disimpan dulu, agar tak pernah memilih dua."""
         self.suara = blok
         sementara = self.berkas_suara.with_suffix(".tmp")
         with open(sementara, "wb") as f:
@@ -119,7 +114,6 @@ class Node:
                     "sah": self.rusak is None, "rusak": self.rusak, "suara": self.suara_aktif()}
 
     def _tanya(self, jalur, isi=None, metode="POST"):
-        """Bertanya ke semua tetangga bersamaan; yang mati dilewati."""
         def satu(url):
             try:
                 r = requests.request(metode, url + jalur, json=isi, timeout=3)
@@ -131,7 +125,6 @@ class Node:
             return {n: j for n, j in zip(self.tetangga, jawab) if j is not None}
 
     def sinkron(self, status=None, perbaiki=False):
-        """Mengejar ketertinggalan. `perbaiki` membuang blok rusak lebih dulu."""
         if perbaiki:
             with self.gembok:
                 self.baca()
@@ -152,7 +145,6 @@ class Node:
         return status
 
     def pilih(self, blok):
-        """Permintaan suara dari node lain."""
         if isinstance(blok.get("no"), int) and blok["no"] > len(self.blok):
             self.sinkron()
         with self.gembok:
@@ -170,7 +162,6 @@ class Node:
             return {"ttd": self._pilih(blok)}
 
     def usul(self, catatan):
-        """Membuat blok dari catatan baru dan meminta persetujuan. None jika berhasil."""
         if not all(rantai.catatan_sah(c, self.publik) for c in catatan):
             return "catatan bukan dari gateway"
         with self.gembok_usul:

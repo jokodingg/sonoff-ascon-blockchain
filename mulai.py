@@ -1,5 +1,3 @@
-"""Menjalankan semuanya: python mulai.py --simulator   (berhenti: Ctrl+C)"""
-
 import os
 import shutil
 import signal

@@ -1,5 +1,3 @@
-"""Format paket MQTT terenkripsi. Versi C++-nya: firmware/components/ascon_plug/paket.h"""
-
 import json
 import secrets
 import threading
@@ -21,8 +19,6 @@ def _ad(arah, alat):
 
 
 class Pengirim:
-    """Membuat paket dengan nonce yang tidak pernah berulang."""
-
     def __init__(self, kunci, alat, arah, boot):
         self.kunci, self.alat, self.arah, self.boot = kunci, alat, arah, boot
         self.acak = secrets.token_bytes(7)
@@ -42,7 +38,6 @@ class Pengirim:
 
 
 def buka(kunci, alat, arah, paket):
-    """Mengembalikan (boot, nomor, isi). ValueError jika paket palsu atau rusak."""
     if not 34 <= len(paket) <= MAKS or paket[0] != VERSI or paket[1] != arah:
         raise ValueError("format paket salah")
     nonce = paket[2:18]

@@ -1,7 +1,3 @@
-/* Ascon-AEAD128 resmi (ascon-c, crypto_aead/asconaead128/ref), algoritma tidak diubah.
- * Header digabung ke satu berkas: ESPHome menyertakan semua .h komponen, dan makro
- * print() milik ascon-c bentrok dengannya. Lisensi: LICENSE-ascon-c */
-/* ---- word.h ---- */
 #ifndef WORD_H_
 #define WORD_H_
 

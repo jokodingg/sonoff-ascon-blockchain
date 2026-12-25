@@ -1,5 +1,3 @@
-"""Gateway: menerima paket MQTT, membuka Ascon, mencatat ke blockchain, menyajikan dashboard."""
-
 import json
 import logging
 import sqlite3
@@ -84,7 +82,6 @@ class Gateway:
 
     # --- ke colokan ------------------------------------------------------
     def perintah(self, alat, nyala):
-        """None jika perintah terkirim. Relay baru dianggap berubah setelah colokan menjawab."""
         with self.gembok:
             k = self.kini.get(alat)
             if not k or time.time() - k["waktu"] > 25:
@@ -100,7 +97,6 @@ class Gateway:
 
     # --- ke blockchain ---------------------------------------------------
     def catat(self):
-        """Mengirim antrean ke node pertama yang berhasil. Yang gagal tetap di antrean."""
         while True:
             with self.gembok:
                 baris = self.db.execute("SELECT urut, catatan FROM antre ORDER BY urut LIMIT ?",

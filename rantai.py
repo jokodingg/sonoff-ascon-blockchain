@@ -1,5 +1,3 @@
-"""Aturan blockchain: isi blok, hash Ascon, tanda tangan, dan pemeriksaannya."""
-
 import json
 
 from cryptography.exceptions import InvalidSignature
@@ -12,7 +10,6 @@ MAKS_CATATAN = 50
 
 
 def teks_baku(isi):
-    """JSON dengan urutan tetap, agar isi yang sama selalu memberi hash yang sama."""
     return json.dumps(isi, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
                       allow_nan=False).encode()
 
@@ -44,7 +41,6 @@ def pesan_catatan(catatan):
 
 
 def blok_awal(publik):
-    """Blok 0 (genesis): memuat kunci publik semua peserta."""
     blok = {"no": 0, "waktu": 0, "sebelumnya": "0" * 64, "catatan": [publik],
             "pengusul": "genesis", "ttd": {}}
     blok["hash"] = hash_blok(blok)
@@ -57,7 +53,6 @@ def catatan_sah(c, publik):
 
 
 def periksa(blok, sebelum, publik, min_ttd=MIN_TTD):
-    """None jika blok sah, atau alasan mengapa tidak."""
     try:
         if blok["no"] != sebelum["no"] + 1:
             return "nomor blok tidak berurutan"

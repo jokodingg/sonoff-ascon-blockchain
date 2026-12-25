@@ -1,5 +1,3 @@
-"""Pengukuran untuk laporan: python ukur.py"""
-
 import json
 import statistics
 import time

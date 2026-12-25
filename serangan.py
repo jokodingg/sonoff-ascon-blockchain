@@ -1,8 +1,3 @@
-"""Demo serangan untuk presentasi. Jalankan saat mulai.py --simulator aktif.
-
-python serangan.py sadap | ubah | ulang | palsu | blok
-"""
-
 import json
 import secrets
 import sys
@@ -20,7 +15,6 @@ TURUN = paket.topik("simulator", paket.TURUN)
 
 
 def sambung(topik=None):
-    """Penyerang hanya punya akses broker, tidak punya kunci Ascon."""
     dapat, siap, isi = threading.Event(), threading.Event(), []
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 
@@ -100,5 +94,5 @@ def blok():
 if __name__ == "__main__":
     pilihan = {f.__name__: f for f in (sadap, ubah, ulang, palsu, blok)}
     if len(sys.argv) != 2 or sys.argv[1] not in pilihan:
-        sys.exit(__doc__)
+        sys.exit("Pemakaian: python serangan.py sadap | ubah | ulang | palsu | blok")
     pilihan[sys.argv[1]]()

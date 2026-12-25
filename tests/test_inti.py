@@ -59,7 +59,6 @@ def test_nonce_tidak_berulang():
 
 @pytest.mark.skipif(not shutil.which("g++"), reason="perlu g++")
 def test_cocok_dengan_kode_firmware(tmp_path):
-    """Kode C++ yang sama dengan yang di colokan, dikompilasi untuk komputer."""
     src = AKAR / "firmware/components/ascon_plug"
     subprocess.run(["gcc", "-c", src / "ascon_aead128.c", "-o", tmp_path / "aead.o"], check=True)
     exe = tmp_path / "uji"

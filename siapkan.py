@@ -1,5 +1,3 @@
-"""Membuat semua kunci. Jalankan sekali: python siapkan.py"""
-
 import base64
 import json
 import os
@@ -19,7 +17,6 @@ def kunci_baru():
 
 
 def ip_lokal():
-    """Alamat komputer ini di Wi-Fi. Tidak mengirim data apa pun."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
             s.connect(("192.0.2.1", 9))

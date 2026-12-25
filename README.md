@@ -33,8 +33,50 @@ pip install -r requirements.txt
 python mulai.py --simulator
 ```
 
-Buka <http://127.0.0.1:8000>. Berhenti dengan Ctrl+C. Untuk colokan asli, ikuti
-[docs/flashing.md](docs/flashing.md), lalu jalankan `python mulai.py`.
+Buka <http://127.0.0.1:8000>. Berhenti dengan Ctrl+C. Untuk colokan asli,
+lihat bagian berikut.
+
+## Flashing ke colokan asli
+
+Lewat Wi-Fi, tanpa membongkar colokan. Panduan lengkap dan solusi masalah: [docs/flashing.md](docs/flashing.md).
+
+> **Peringatan:** firmware ini sudah lolos kompilasi, tetapi belum dicoba di S60TPF asli. Kegagalan bisa
+> merusak colokan permanen dan menghanguskan garansi. Jangan membuka casing saat tersambung listrik (220 V).
+> Cabut semua beban dan jangan putuskan listrik selama flashing.
+
+**Tahap 1: ESPHome lewat Firmware Liberator**
+
+1. Tambahkan colokan ke aplikasi eWeLink dan pastikan bisa ON/OFF.
+2. Sambungkan komputer ke Wi-Fi yang sama, lalu jalankan perintah dari
+   [README Firmware Liberator](https://github.com/adamsthws/firmware-liberator#lets-go).
+3. Pilih **Sonoff S60**, lalu **ESPHome**. Simpan backup firmware asli.
+4. Coba tombol dan relay, lalu catat alamat IP colokan. Jangan lanjut jika ada yang bermasalah.
+
+**Tahap 2: firmware Ascon**
+
+1. Pasang ESPHome (perlu Git) di venv **terpisah**, karena versi paho-mqtt-nya bentrok dengan `.venv`:
+
+```bash
+python3 -m venv .venv-esphome
+.venv-esphome/bin/pip install esphome==2026.10.0
+```
+
+   Di Windows, ganti `.venv-esphome/bin/` dengan `.venv-esphome\Scripts\` di semua perintah.
+
+2. Jika `firmware/secrets.yaml` belum ada, jalankan `python siapkan.py`.
+3. Di `firmware/secrets.yaml`, isi `wifi_ssid` dan `wifi_password` (Wi-Fi 2,4 GHz). Pastikan `broker`
+   adalah IP komputer yang menjalankan `mulai.py`.
+4. Kompilasi, lalu pasang. Ganti IP contoh dengan IP colokan:
+
+```bash
+.venv-esphome/bin/esphome compile firmware/sonoff-s60.yaml
+.venv-esphome/bin/esphome upload firmware/sonoff-s60.yaml --device 192.168.1.50
+```
+
+5. Dengan `.venv` aktif, jalankan `python mulai.py` dan izinkan Mosquitto di firewall. Colokan muncul di dashboard sebagai `s60tpf`.
+   Coba dulu dengan beban kecil seperti lampu.
+
+Setelah flashing, jangan hapus `rahasia/` atau `firmware/secrets.yaml`: kuncinya harus cocok dengan colokan.
 
 ## Demo presentasi
 
