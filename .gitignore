@@ -3,5 +3,5 @@ data/
 firmware/secrets.yaml
 firmware/.esphome/
 __pycache__/
-.venv/
+.venv*/
 .pytest_cache/

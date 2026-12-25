@@ -22,11 +22,18 @@
 
 ## Tahap 2: firmware Ascon
 
-1. Pasang ESPHome versi yang sudah diuji (perlu Git):
+1. Pasang ESPHome versi yang sudah diuji (perlu Git) di venv **terpisah**. Jangan digabung dengan
+   `.venv`: ESPHome butuh paho-mqtt 1.6.1, sedangkan proyek ini memakai versi 2.
 
 ```bash
-pip install esphome==2026.10.0
+python3 -m venv .venv-esphome
 ```
+
+```bash
+.venv-esphome/bin/pip install esphome==2026.10.0
+```
+
+   Di Windows, ganti `.venv-esphome/bin/` dengan `.venv-esphome\Scripts\` di semua perintah.
 
 2. Jika `firmware/secrets.yaml` belum ada, buat dengan:
 
@@ -39,13 +46,13 @@ python siapkan.py
 4. Kompilasi dulu. Pertama kali cukup lama karena mengunduh alat kompilasi:
 
 ```bash
-esphome compile firmware/sonoff-s60.yaml
+.venv-esphome/bin/esphome compile firmware/sonoff-s60.yaml
 ```
 
 5. Pasang, ganti IP dengan milik colokan:
 
 ```bash
-esphome upload firmware/sonoff-s60.yaml --device 192.168.1.50
+.venv-esphome/bin/esphome upload firmware/sonoff-s60.yaml --device 192.168.1.50
 ```
 
 6. Jalankan `python mulai.py`. Izinkan Mosquitto di firewall. Colokan muncul di dashboard.
