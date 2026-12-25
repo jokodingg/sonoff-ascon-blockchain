@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colokan S60TPF</title>
+<style>
+:root{--dinding:#dfe7e4;--plastik:#fafcfb;--tinta:#16343a;--redup:#4f686c;--led:#1c5fd6;--sah:#1d7a5f;--rusak:#b3261e;--garis:#b9c9c5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dinding);color:var(--tinta);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Ubuntu,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:28px 24px 64px}
+h1{font-size:20px;margin:0}h2{font-size:22px;line-height:1.25;margin:0 0 6px}p{margin:0;max-width:68ch}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:36px}
+header select{margin-left:auto}
+select,button{font:inherit;color:inherit}
+select{padding:6px 10px;border:1px solid var(--redup);border-radius:6px;background:var(--plastik)}
+:focus-visible{outline:3px solid var(--led);outline-offset:3px}
+.redup{color:var(--redup)}.gagal{color:var(--rusak);font-weight:600}
+.atas{display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:center;margin-bottom:56px}
+/* Colokan: tombolnya memang tombol di badan alat */
+#colokan{width:284px;height:284px;border-radius:50%;border:0;background:var(--plastik);box-shadow:inset 0 0 0 10px #eef3f1,0 14px 0 -3px #c3d0cc,0 26px 30px -14px #16343a55;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:4px;padding:0}
+#colokan:active{transform:translateY(5px)}
+#colokan:disabled{cursor:not-allowed;color:var(--redup)}
+#led{width:46px;height:8px;border-radius:4px;background:#c5d0cd;margin-bottom:14px}
+.on #led{background:var(--led);box-shadow:0 0 14px 2px #1c5fd688}
+#ket{font-size:32px;font-weight:600;line-height:1.1}
+#watt{font-size:76px;font-weight:300;line-height:1;letter-spacing:-.03em}
+#watt small{font-size:30px;letter-spacing:0}
+#lain{margin:8px 0 18px}
+#grafik{width:100%;height:96px;display:block}
+section{margin-bottom:52px}
+.deret{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:center;padding:18px 0;border-top:1px solid var(--garis)}
+.deret button{margin-top:6px;padding:5px 12px;border:1px solid var(--rusak);border-radius:6px;background:var(--plastik);color:var(--rusak);cursor:pointer}
+.rantai{display:flex;overflow-x:auto;padding:4px}
+.blok{flex:0 0 132px;background:var(--plastik);border-radius:8px;overflow:hidden;font-size:14px;position:relative;padding:22px 11px 9px}
+.blok b{display:block;font-size:17px}
+/* Pita atas = hash blok ini; penghubung = hash blok sebelumnya. Warna sama berarti cocok */
+.pita{position:absolute;inset:0 0 auto;height:14px;display:flex}.pita i{flex:1}
+.sambung{flex:0 0 30px;height:14px;display:flex}
+.sambung i{flex:1}
+.blok.salah{margin-left:30px;background:#f8dcd9;color:var(--rusak)}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+code{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;display:block;margin:4px 0 16px}
+ul{list-style:none;margin:10px 0 0;padding:0}li{padding:6px 0;border-top:1px solid var(--garis)}
+#galat:empty{display:none}#galat{margin-bottom:20px}
+@media(max-width:820px){.atas,.dua{grid-template-columns:1fr;gap:32px}.atas>:first-child{justify-self:center}.deret{grid-template-columns:1fr;gap:8px}}
+</style>
+<main>
+<header><h1>Colokan S60TPF</h1><span id="sambungan" class="redup"></span><select id="alat" aria-label="Pilih colokan" hidden></select></header>
+<p id="galat" class="gagal" role="alert"></p>
+<div class="atas">
+  <button id="colokan" disabled><span id="led"></span><span id="ket">Menunggu</span><span id="aksi" class="redup"></span></button>
+  <div><div id="watt">–<small> W</small></div><p id="lain" class="redup">Belum ada data dari colokan.</p>
+  <svg id="grafik" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-label="Daya pada laporan terakhir"></svg></div>
+</div>
+<section><h2 id="ringkas">Memeriksa blockchain</h2>
+<p class="redup">Pita warna di atas blok adalah hash-nya. Penghubung di kirinya adalah hash blok sebelumnya yang ia simpan, jadi warnanya harus sama.</p>
+<div id="node" style="margin-top:18px"></div></section>
+<div class="dua">
+<section><h2>Yang lewat di MQTT</h2><p class="redup">Dilihat penyadap:</p><code id="cipher">Belum ada paket.</code><p class="redup">Setelah dibuka gateway dengan kunci Ascon:</p><code id="plain">Belum ada paket.</code></section>
+<section><h2 id="tolakjudul">Paket ditolak</h2><ul id="tolak"></ul></section>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),jam=t=>new Date(t*1000).toLocaleTimeString('id-ID');
+const angka=(x,d)=>x==null?'–':x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+let pilih=null,data=null,sibuk=false;
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+function pita(kelas,hash){const p=el('span',kelas);for(let i=0;i<5;i++){const w=parseInt(hash.substr(i*4,4),16),s=el('i');s.style.background=`hsl(${w%360} 48% ${38+w%4*9}%)`;p.append(s)}p.title=hash;return p}
+async function kirim(url,isi){sibuk=true;$('galat').textContent='';try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(isi)});if(!r.ok)$('galat').textContent=(await r.json()).galat}catch{$('galat').textContent='Gateway tidak menjawab. Periksa terminal mulai.py.'}sibuk=false;muat()}
+function gambar(){
+ const nama=Object.keys(data.alat);
+ // Bawaan: colokan yang terakhir mengirim data
+ if(!nama.includes(pilih))pilih=nama.sort((a,b)=>data.alat[b].waktu-data.alat[a].waktu)[0]||null;
+ const s=$('alat');s.hidden=nama.length<2;
+ if(s.dataset.n!==nama.slice().sort().join()){s.dataset.n=nama.slice().sort().join();s.replaceChildren(...nama.slice().sort().map(n=>new Option(n,n)))}
+ s.value=pilih;
+ const k=data.alat[pilih],hidup=k&&data.sekarang-k.waktu<=25;
+ $('sambungan').textContent=!data.mqtt?'Broker MQTT terputus':!k?'Menunggu colokan':hidup?`${pilih} terhubung`:`${pilih} tidak terhubung sejak ${jam(k.waktu)}`;
+ const b=$('colokan');b.disabled=!hidup;b.className=hidup&&k.r?'on':'';
+ if(k){
+  $('ket').textContent=k.r?'Menyala':'Mati';$('aksi').textContent=hidup?(k.r?'Tekan untuk matikan':'Tekan untuk nyalakan'):'Keadaan terakhir';
+  $('watt').replaceChildren(angka(k.p,1),el('small',null,' W'));
+  $('lain').textContent=`${angka(k.v,1)} V, ${angka(k.i,3)} A, total ${angka(k.e,3)} kWh. Enkripsi Ascon di alat: ${k.us?angka(k.us,0)+' mikrodetik':'belum terukur'}.`;
+  const r=k.riwayat.filter(x=>x[1]!=null),m=Math.max(10,...r.map(x=>x[1]))*1.1,t=r.map((x,i)=>`${r.length<2?0:i*600/(r.length-1)},${94-x[1]/m*90}`).join(' ');
+  $('grafik').innerHTML=`<polyline points="${t}" fill="none" stroke="#1c5fd6" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+ }
+ const semua=Object.entries(data.node),rusak=semua.filter(([,n])=>n&&!n.sah).map(([n])=>n),mati=semua.filter(([,n])=>!n).map(([n])=>n);
+ const h=$('ringkas');h.className=rusak.length||mati.length?'gagal':'';
+ h.textContent=rusak.length?`Blockchain di ${rusak.join(' dan ')} telah diubah`:mati.length?`${mati.join(' dan ')} tidak menjawab`:new Set(semua.map(([,n])=>n.ujung)).size>1?'Node sedang menyamakan blok':'Ketiga node sepakat';
+ $('node').replaceChildren(...semua.map(([nm,n])=>{
+  const d=el('div','deret'),i=el('div'),c=el('div','rantai');i.append(el('b',null,nm));
+  if(!n)i.append(el('div','gagal','Tidak menjawab'));
+  else if(n.sah)i.append(el('div','redup',`${n.tinggi} blok, semua sah`));
+  else{i.append(el('div','gagal',`Blok ${n.rusak.no}: ${n.rusak.alasan}`));const t=el('button',null,'Pulihkan dari node lain');t.onclick=()=>kirim('/api/perbaiki',{node:nm});i.append(t)}
+  if(n){n.blok.slice(-5).forEach((x,j)=>{if(j)c.append(pita('sambung',x.sebelumnya));const q=el('div','blok');q.append(pita('pita',x.hash),el('b',null,`Blok ${x.no}`),el('div',null,x.no?`${x.catatan.length} catatan`:'Blok awal'),el('div','redup',x.no?jam(x.waktu):'Kunci publik'));c.append(q)});
+   if(!n.sah){const q=el('div','blok salah');q.append(el('b',null,`Blok ${n.rusak.no}`),el('div',null,'Tidak sah'));c.append(q)}}
+  d.append(i,c);return d}));
+ if(data.contoh){$('cipher').textContent=data.contoh.terkirim;$('plain').textContent=JSON.stringify(data.contoh.asli)}
+ $('tolakjudul').textContent=`Paket ditolak: ${data.jumlah_tolak}`;
+ $('tolak').replaceChildren(...(data.tolakan.length?data.tolakan.slice(0,6).map(t=>el('li',null,`${jam(t.waktu)}  ${t.alat}: ${t.alasan}`)):[el('li','redup','Belum ada paket palsu, rusak, atau diputar ulang.')]));
+}
+async function muat(){if(sibuk)return;try{const r=await fetch('/api/keadaan');data=await r.json();gambar()}catch{$('sambungan').textContent='Gateway tidak menjawab'}}
+$('alat').onchange=e=>{pilih=e.target.value;gambar()};
+$('colokan').onclick=()=>kirim('/api/relay',{alat:pilih,nyala:!data.alat[pilih].r});
+muat();setInterval(muat,2000);
+</script>
+</html>

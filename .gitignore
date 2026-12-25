@@ -1,0 +1,7 @@
+rahasia/
+data/
+firmware/secrets.yaml
+firmware/.esphome/
+__pycache__/
+.venv/
+.pytest_cache/
