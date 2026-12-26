@@ -10,6 +10,18 @@ S60TPF ──Ascon──> Mosquitto (MQTT) ──> gateway.py ──> 3 node blo
 
 > Ascon mengamankan data **saat dikirim**. Blockchain menjaga riwayatnya **setelah disimpan**.
 
+## Tampilan dashboard
+
+Foto diambil dengan simulator, bukan colokan asli.
+
+**Keadaan normal:** ketiga node menyimpan blok yang sama.
+
+![Dashboard saat colokan menyala dan ketiga node sepakat](docs/gambar/dashboard.png)
+
+**Setelah `serangan.py ubah` dan `serangan.py blok`:** paket yang diubah ditolak, dan perubahan riwayat di node2 terdeteksi.
+
+![Dashboard saat blok 5 di node2 tidak sah dan satu paket ditolak](docs/gambar/dashboard-diubah.png)
+
 ## Persiapan
 
 1. Pasang Python 3.12, 3.13, atau 3.14 (dibutuhkan ESPHome).
