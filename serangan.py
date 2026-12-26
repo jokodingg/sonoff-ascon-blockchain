@@ -10,8 +10,7 @@ import ascon
 import paket
 
 AKAR = Path(__file__).parent
-NAIK = paket.topik("simulator", paket.NAIK)
-TURUN = paket.topik("simulator", paket.TURUN)
+ALAT = sys.argv[2] if len(sys.argv) > 2 else None  # kosong: colokan pertama yang mengirim data
 
 
 def sambung(topik=None):
@@ -24,7 +23,7 @@ def sambung(topik=None):
         siap.set()
 
     def pesan(c, u, m):
-        isi.append(m.payload)
+        isi.append((m.topic.split("/")[1], m.payload))
         dapat.set()
 
     c.on_connect, c.on_message = tersambung, pesan
@@ -35,11 +34,13 @@ def sambung(topik=None):
 
 
 def tangkap():
-    c, dapat, isi = sambung(NAIK)
+    c, dapat, isi = sambung(paket.topik(ALAT or "+", paket.NAIK))
     print("Menunggu satu paket dari colokan (maksimal 15 detik)...")
     if not dapat.wait(15):
-        sys.exit("Tidak ada paket. Pastikan 'python mulai.py --simulator' berjalan.")
-    return c, isi[0]
+        sys.exit("Tidak ada paket. Pastikan mulai.py berjalan dan colokan terhubung di dashboard.")
+    alat, p = isi[0]
+    print(f"Sasaran: {alat}")
+    return c, alat, p
 
 
 def kirim(c, topik, data):
@@ -48,32 +49,32 @@ def kirim(c, topik, data):
 
 
 def sadap():
-    _, p = tangkap()
+    _, alat, p = tangkap()
     print("Yang terlihat penyadap:\n ", p.hex())
-    tebakan = ascon.dekripsi(secrets.token_bytes(16), p[2:18], p[18:], bytes(p[:2]) + b"simulator")
+    tebakan = ascon.dekripsi(secrets.token_bytes(16), p[2:18], p[18:], bytes(p[:2]) + alat.encode())
     print("Dibuka dengan kunci tebakan:", tebakan or "GAGAL, isi tidak terbaca")
 
 
 def ubah():
-    c, p = tangkap()
+    c, alat, p = tangkap()
     rusak = bytearray(p)
     rusak[25] ^= 1
-    kirim(c, NAIK, bytes(rusak))
+    kirim(c, paket.topik(alat, paket.NAIK), bytes(rusak))
     print("Satu bit diubah lalu dikirim. Lihat 'Paket ditolak' di dashboard.")
 
 
 def ulang():
-    c, p = tangkap()
-    kirim(c, NAIK, p)
+    c, alat, p = tangkap()
+    kirim(c, paket.topik(alat, paket.NAIK), p)
     print("Paket asli dikirim ulang. Lihat 'Paket ditolak' di dashboard.")
 
 
 def palsu():
-    c, _, _ = sambung()
-    p, _ = paket.Pengirim(secrets.token_bytes(16), "simulator", paket.TURUN, 2**32 - 1).buat(
+    c, alat, _ = tangkap()
+    p, _ = paket.Pengirim(secrets.token_bytes(16), alat, paket.TURUN, 2**32 - 1).buat(
         {"b": 1, "u": 1, "r": 0})
-    kirim(c, TURUN, p)
-    print("Perintah OFF palsu dikirim. Terminal mulai.py menampilkan 'perintah DITOLAK'.")
+    kirim(c, paket.topik(alat, paket.TURUN), p)
+    print("Perintah OFF palsu dikirim. Colokan menolaknya: status relay di dashboard tidak berubah.")
 
 
 def blok():
@@ -93,6 +94,6 @@ def blok():
 
 if __name__ == "__main__":
     pilihan = {f.__name__: f for f in (sadap, ubah, ulang, palsu, blok)}
-    if len(sys.argv) != 2 or sys.argv[1] not in pilihan:
-        sys.exit("Pemakaian: python serangan.py sadap | ubah | ulang | palsu | blok")
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in pilihan:
+        sys.exit("Pemakaian: python serangan.py sadap | ubah | ulang | palsu | blok [nama colokan]")
     pilihan[sys.argv[1]]()

@@ -80,7 +80,9 @@ Setelah flashing, jangan hapus `rahasia/` atau `firmware/secrets.yaml`: kuncinya
 
 ## Demo presentasi
 
-Jalankan di terminal kedua saat simulator aktif:
+Jalankan di terminal kedua (dengan `.venv` aktif) saat `mulai.py` berjalan, dengan colokan asli atau simulator.
+Sasarannya colokan pertama yang mengirim data; untuk memilih, tambahkan namanya, misalnya
+`python serangan.py ubah s60tpf`.
 
 | Perintah | Yang ditunjukkan |
 |---|---|
